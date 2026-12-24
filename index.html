@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>为你点亮一颗圣诞树</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&display=swap" />
+<style>
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;background:#000;}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    color:#efe3ff;
+  }
+
+  /* ===== 9:16 竖屏舞台 ===== */
+  #stage{
+    --u:.5;
+    position:relative;
+    width:min(100vw, calc(100vh * 9 / 16));
+    height:min(100vh, calc(100vw * 16 / 9));
+    width:min(100vw, calc(100dvh * 9 / 16));
+    height:min(100dvh, calc(100vw * 16 / 9));
+    background:#000;
+    overflow:hidden;
+    isolation:isolate;
+  }
+
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;}
+
+  /* 暗角 */
+  #stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at 50% 46%,
+      rgba(0,0,0,0) 40%, rgba(0,0,0,.38) 74%, rgba(0,0,0,.72) 100%);
+  }
+
+  .layer{
+    position:absolute;inset:0;z-index:4;
+    opacity:0;pointer-events:none;
+    transition:opacity 1s ease;
+  }
+
+  /* ===== 视图一：光点 + 文案 ===== */
+  .intro-text{
+    position:absolute;left:0;right:0;top:47.6%;
+    text-align:center;
+    font-size:calc(var(--u) * 46px);
+    letter-spacing:.14em;text-indent:.14em;
+    animation:glowBreath 4.6s ease-in-out infinite;
+  }
+  .hint{
+    position:absolute;left:0;right:0;top:56.2%;
+    text-align:center;
+    font-size:calc(var(--u) * 21px);
+    letter-spacing:.4em;text-indent:.4em;
+    color:rgba(198,168,255,.6);
+    animation:hintBlink 3.6s ease-in-out infinite;
+  }
+  @keyframes glowBreath{
+    0%,100%{
+      color:#e9dbff;
+      text-shadow:0 0 calc(var(--u) * 8px) rgba(214,178,255,.55),
+                  0 0 calc(var(--u) * 26px) rgba(160,96,255,.42),
+                  0 0 calc(var(--u) * 72px) rgba(126,52,226,.26);
+    }
+    50%{
+      color:#ffffff;
+      text-shadow:0 0 calc(var(--u) * 15px) rgba(236,214,255,.9),
+                  0 0 calc(var(--u) * 46px) rgba(182,126,255,.62),
+                  0 0 calc(var(--u) * 116px) rgba(142,66,242,.42);
+    }
+  }
+  @keyframes hintBlink{
+    0%,100%{opacity:.26;}
+    50%{opacity:.78;}
+  }
+
+  /* ===== 视图二：输入名字 ===== */
+  .input-layer{
+    position:absolute;left:0;right:0;top:49.2%;
+    display:flex;flex-direction:column;align-items:center;
+    gap:calc(var(--u) * 36px);
+  }
+  .prompt{
+    margin:0;
+    font-size:calc(var(--u) * 34px);
+    letter-spacing:.2em;text-indent:.2em;
+    color:rgba(228,208,255,.9);
+    text-shadow:0 0 calc(var(--u) * 10px) rgba(178,124,255,.55),
+                0 0 calc(var(--u) * 32px) rgba(140,72,238,.35);
+  }
+  .field{
+    display:flex;align-items:center;gap:calc(var(--u) * 20px);
+    padding-bottom:calc(var(--u) * 14px);
+    border-bottom:1px solid rgba(170,120,255,.42);
+  }
+  .field input{
+    width:calc(var(--u) * 400px);
+    padding:calc(var(--u) * 6px) 0;
+    background:transparent;border:0;outline:0;
+    font-family:inherit;
+    font-size:calc(var(--u) * 40px);
+    letter-spacing:.1em;text-align:center;
+    color:#f6ecff;
+    caret-color:#cf9dff;
+  }
+  .field input::placeholder{
+    color:rgba(196,166,255,.32);letter-spacing:.18em;
+  }
+  .pill{
+    flex:0 0 auto;
+    padding:calc(var(--u) * 9px) calc(var(--u) * 24px);
+    border-radius:999px;
+    border:1px solid rgba(190,150,255,.55);
+    background:rgba(120,60,220,.18);
+    font-family:inherit;
+    font-size:calc(var(--u) * 24px);
+    letter-spacing:.16em;text-indent:.16em;
+    color:#efe2ff;cursor:pointer;
+    box-shadow:0 0 calc(var(--u) * 16px) rgba(160,90,255,.32),
+               inset 0 0 calc(var(--u) * 14px) rgba(160,90,255,.22);
+    transition:background .3s ease, box-shadow .3s ease, transform .2s ease;
+  }
+  .pill:hover{
+    background:rgba(142,80,255,.3);
+    box-shadow:0 0 calc(var(--u) * 26px) rgba(178,120,255,.5),
+               inset 0 0 calc(var(--u) * 18px) rgba(178,120,255,.34);
+  }
+  .pill:active{transform:scale(.96);}
+  .tip{
+    margin:0;
+    font-size:calc(var(--u) * 19px);
+    letter-spacing:.22em;text-indent:.22em;
+    color:rgba(190,158,255,.4);
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(calc(var(--u)*-9px));}
+    40%{transform:translateX(calc(var(--u) * 8px));}
+    60%{transform:translateX(calc(var(--u)*-5px));}
+    80%{transform:translateX(calc(var(--u) * 3px));}
+  }
+  .field.shake{animation:shake .45s ease;}
+
+  /* ===== 视图三：名字 + Merry Christmas ===== */
+  .name-layer{transition-delay:.7s;}
+  .name-text{
+    position:absolute;
+    right:calc(var(--u) * 52px);
+    top:calc(var(--u) * 468px);
+    writing-mode:vertical-rl;
+    font-size:calc(var(--u) * 58px);
+    letter-spacing:calc(var(--u) * 14px);
+    color:#f7edff;
+    animation:nameGlow 5.4s ease-in-out infinite;
+  }
+  @keyframes nameGlow{
+    0%,100%{
+      text-shadow:0 0 calc(var(--u) * 7px) rgba(226,196,255,.7),
+                  0 0 calc(var(--u) * 24px) rgba(170,108,255,.55),
+                  0 0 calc(var(--u) * 60px) rgba(130,58,232,.32);
+    }
+    50%{
+      text-shadow:0 0 calc(var(--u) * 13px) rgba(244,226,255,.95),
+                  0 0 calc(var(--u) * 40px) rgba(190,136,255,.72),
+                  0 0 calc(var(--u) * 96px) rgba(150,74,246,.46);
+    }
+  }
+  .footer-layer{transition-delay:1.2s;}
+  .mc{
+    position:absolute;left:0;right:0;bottom:calc(var(--u) * 126px);
+    text-align:center;
+    font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:calc(var(--u) * 54px);
+    letter-spacing:.06em;
+    color:#f4e7ff;
+    animation:mcGlow 5.2s ease-in-out infinite;
+  }
+  @keyframes mcGlow{
+    0%,100%{
+      text-shadow:0 0 calc(var(--u) * 8px) rgba(230,204,255,.7),
+                  0 0 calc(var(--u) * 28px) rgba(172,112,255,.5),
+                  0 0 calc(var(--u) * 70px) rgba(132,60,234,.3);
+    }
+    50%{
+      text-shadow:0 0 calc(var(--u) * 14px) rgba(248,232,255,.95),
+                  0 0 calc(var(--u) * 46px) rgba(196,140,255,.66),
+                  0 0 calc(var(--u) * 108px) rgba(152,76,248,.42);
+    }
+  }
+
+  /* ===== 状态切换 ===== */
+  body[data-mode="idle"] .intro-layer{opacity:1;pointer-events:auto;cursor:pointer;}
+  body[data-mode="input"] .input-layer{opacity:1;pointer-events:auto;}
+  body[data-mode="tree"] .name-layer{opacity:1;}
+  body[data-mode="tree"] .footer-layer{opacity:1;}
+</style>
+</head>
+<body data-mode="idle">
+  <div id="stage">
+    <canvas id="c"></canvas>
+
+    <!-- ===== 视图：光点 ===== -->
+    <div class="layer intro-layer" id="introLayer">
+      <div class="intro-text">为你点亮一颗圣诞树</div>
+      <div class="hint">轻触画面</div>
+    </div>
+
+    <!-- ===== 视图：输入名字 ===== -->
+    <div class="layer input-layer" id="inputLayer">
+      <p class="prompt">写下你的名字</p>
+      <div class="field" id="field">
+        <input id="nameInput" type="text" maxlength="12" placeholder="你的名字"
+               autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button class="pill" id="submitBtn" type="button">点亮</button>
+      </div>
+      <p class="tip">回车也能点亮</p>
+    </div>
+
+    <!-- ===== 视图：树 + 名字 ===== -->
+    <div class="layer name-layer">
+      <span class="name-text" id="nameText"></span>
+    </div>
+    <div class="layer footer-layer">
+      <div class="mc">Merry Christmas!</div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DW = 900, DH = 1600, TAU = Math.PI * 2;
+  var GEO = { cx: 412, top: 320, bot: 1168, R: 252 };
+  var CX0 = 450, CY0 = 700;      // 汇聚原点（初始光点位置）
+  var REVEAL_MS = 1000;          // 单颗粒子飞行时长
+  var REVEAL_END = 3000;         // 全部落位时间
+
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d', { alpha: true });
+  var nameInput = document.getElementById('nameInput');
+  var nameText = document.getElementById('nameText');
+  var field = document.getElementById('field');
+
+  /* ---------- 正弦查找表：保证 8 秒周期严格无缝 ---------- */
+  var LUT = new Float32Array(1024);
+  for (var i = 0; i < 1024; i++) LUT[i] = Math.sin(TAU * i / 1024);
+  function lsin(u) { return LUT[((u * 1024) | 0) & 1023]; }
+  function lcos(u) { return LUT[(((u + 0.25) * 1024) | 0) & 1023]; }
+
+  /* ---------- 画布尺寸 ---------- */
+  var k = 1, stageW = 400;
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(r.width * dpr));
+    var h = Math.max(1, Math.round(r.height * dpr));
+    canvas.width = w; canvas.height = h;
+    k = w / DW;
+    stageW = r.width;
+    stage.style.setProperty('--u', (r.width / DW).toFixed(4));
+  }
+
+  /* ---------- 发光精灵 ---------- */
+  function makeSprite(stops) {
+    var s = 128;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    var g = cv.getContext('2d');
+    var h = s / 2;
+    var grd = g.createRadialGradient(h, h, 0, h, h, h);
+    for (var i = 0; i < stops.length; i++) grd.addColorStop(stops[i][0], stops[i][1]);
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(h, h, h, 0, TAU); g.fill();
+    return cv;
+  }
+
+  var SPR = {
+    dust: makeSprite([
+      [0, 'rgba(246,236,255,1)'],
+      [0.11, 'rgba(214,180,255,0.92)'],
+      [0.34, 'rgba(168,110,255,0.30)'],
+      [0.7, 'rgba(118,44,206,0.07)'],
+      [1, 'rgba(78,14,168,0)']
+    ]),
+    band: makeSprite([
+      [0, 'rgba(255,252,255,1)'],
+      [0.12, 'rgba(238,214,255,0.98)'],
+      [0.36, 'rgba(186,132,255,0.42)'],
+      [0.72, 'rgba(126,54,224,0.09)'],
+      [1, 'rgba(78,14,168,0)']
+    ]),
+    heart: makeSprite([
+      [0, 'rgba(255,252,255,1)'],
+      [0.16, 'rgba(247,214,255,0.97)'],
+      [0.44, 'rgba(205,128,255,0.42)'],
+      [0.78, 'rgba(136,46,236,0.08)'],
+      [1, 'rgba(78,14,168,0)']
+    ])
+  };
+
+  /* ---------- 粒子 ---------- */
+  var TREE = [], BAND = [], SKIRT = [], HEART = [], STARS = [];
+
+  function mkP(tx, ty, a, r, spr, delay) {
+    return {
+      tx: tx, ty: ty,
+      a: a,
+      r: r > 0.7 ? r : 0.7,
+      spr: spr,
+      delay: delay,
+      k1: 1 + ((Math.random() * 3) | 0), p1: Math.random(),
+      k2: 1 + ((Math.random() * 2) | 0), p2: Math.random(),
+      k3: 1 + ((Math.random() * 2) | 0), p3: Math.random(),
+      ax: 1.0 + Math.random() * 2.4,
+      ay: 0.9 + Math.random() * 2.2,
+      u: 0
+    };
+  }
+
+  function build() {
+    var light = stageW < 420;
+    TREE.length = 0; BAND.length = 0; SKIRT.length = 0; HEART.length = 0; STARS.length = 0;
+
+    var cx = GEO.cx, top = GEO.top, bot = GEO.bot, R = GEO.R;
+
+    /* === 树冠：中空锥壳，只留壳面 === */
+    var nTree = light ? 3000 : 5200;
+    for (var i = 0; i < nTree; i++) {
+      var t = Math.pow(Math.random(), 0.72);            // 底部更密
+      var ang = Math.random() * TAU;
+      var rad = R * Math.pow(t, 0.94);
+      rad *= 1 + 0.05 * Math.sin(t * Math.PI * 7);       // 极轻的分层起伏
+      rad *= 1 + (Math.random() - 0.5) * 0.06;
+      var z = Math.sin(ang) * rad;
+      var d = z / R;
+      var sc = 1 + 0.14 * d;                             // 前景微放大
+      TREE.push(mkP(
+        cx + Math.cos(ang) * rad * sc,
+        top + t * (bot - top) + (Math.random() - 0.5) * 6,
+        (0.34 + Math.random() * 0.34) * (0.38 + 0.62 * (d + 1) / 2),
+        (2.2 + Math.random() * 3.4) * (1 + 0.16 * d),
+        SPR.dust,
+        Math.random() * 620
+      ));
+    }
+
+    /* === 螺旋光带：绕树 5 圈 === */
+    var nBand = light ? 1100 : 1900;
+    for (var b = 0; b < nBand; b++) {
+      var u = (b + Math.random() * 0.7) / nBand;
+      var aB = -Math.PI / 2 + u * 5 * TAU;
+      var rB = R * Math.pow(u, 0.94) * 1.085 + 6;
+      var zB = Math.sin(aB) * rB, dB = zB / R;
+      var scB = 1 + 0.14 * dB;
+      var pB = mkP(
+        cx + Math.cos(aB) * rB * scB,
+        top + 12 + u * (bot - top - 26) + (Math.random() - 0.5) * 4,
+        (0.5 + Math.random() * 0.34) * (0.18 + 0.82 * Math.pow((dB + 1) / 2, 1.5)),
+        2.1 + Math.random() * 1.9,
+        SPR.band,
+        Math.random() * 560
+      );
+      pB.u = u;
+      BAND.push(pB);
+    }
+
+    /* === 树下裙摆：粒子自然散开 === */
+    var nSkirt = light ? 850 : 1300;
+    for (var s = 0; s < nSkirt; s++) {
+      var f = Math.pow(Math.random(), 1.7);              // 0 内侧 → 1 外沿
+      var aS = Math.random() * TAU;
+      var rS = R * (0.97 + f * 1.12);
+      var zS = Math.sin(aS) * rS, dS = zS / R;
+      var scS = 1 + 0.14 * dS;
+      SKIRT.push(mkP(
+        cx + Math.cos(aS) * rS * scS,
+        bot + 2 + Math.pow(f, 1.2) * 92 + (Math.random() - 0.5) * 44,
+        (0.16 + Math.random() * 0.22) * (1 - f * 0.42) * (0.58 + 0.42 * (dS + 1) / 2),
+        1.7 + Math.random() * 2.6,
+        SPR.dust,
+        420 + Math.random() * 700
+      ));
+    }
+
+    /* === 树顶小爱心 === */
+    var HX = cx, HY = top - 40, hsc = 1.62;
+    var nHeart = light ? 240 : 380;
+    for (var hi = 0; hi < nHeart; hi++) {
+      var th = (hi / nHeart) * TAU;
+      var hx = 16 * Math.pow(Math.sin(th), 3);
+      var hy = -(13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th));
+      var ff = (hi % 4 === 3) ? (0.34 + Math.random() * 0.6) : 1;
+      HEART.push(mkP(
+        HX + hx * hsc * ff + (Math.random() - 0.5) * 2,
+        HY + hy * hsc * ff + (Math.random() - 0.5) * 2,
+        0.4 + Math.random() * 0.35,
+        1.7 + Math.random() * 1.8,
+        SPR.heart,
+        900 + Math.random() * 800
+      ));
+    }
+
+    /* === 背景星光 === */
+    var nStar = light ? 80 : 120;
+    for (var st = 0; st < nStar; st++) {
+      STARS.push({
+        x: 30 + Math.random() * (DW - 60),
+        y: 60 + Math.random() * (DH - 140),
+        r: 0.9 + Math.random() * 2.0,
+        a: 0.16 + Math.random() * 0.42,
+        k: 1 + ((Math.random() * 3) | 0),
+        p: Math.random(),
+        spr: SPR.dust
+      });
+    }
+  }
+
+  /* ---------- 汇聚位形 ---------- */
+  var _px = 0, _py = 0, _pa = 1;
+  function revealPos(el, p) {
+    if (el > REVEAL_END) { _px = p.tx; _py = p.ty; _pa = 1; return true; }
+    var pr = (el - p.delay) / REVEAL_MS;
+    if (pr <= 0) return false;
+    if (pr >= 1) { _px = p.tx; _py = p.ty; _pa = 1; return true; }
+    var e = 1 - Math.pow(1 - pr, 2.6);
+    var ang = (1 - e) * 2.35;                 // 螺旋收束
+    var c = Math.cos(ang), s = Math.sin(ang);
+    var dx = p.tx - CX0, dy = p.ty - CY0;
+    _px = CX0 + e * (dx * c - dy * s);
+    _py = CY0 + e * (dx * s + dy * c);
+    _pa = e * e;
+    return true;
+  }
+
+  /* ---------- 绘制 ---------- */
+  var mode = 'idle', revealAt = 0, T0 = performance.now();
+
+  function drawStars(loop) {
+    for (var i = 0; i < STARS.length; i++) {
+      var s = STARS[i];
+      var tw = 0.5 + 0.5 * lsin(s.k * loop + s.p);
+      var a = s.a * (0.25 + 0.75 * tw);
+      if (a < 0.004) continue;
+      ctx.globalAlpha = a;
+      var r = s.r * (0.85 + 0.35 * tw);
+      ctx.drawImage(s.spr, s.x - r, s.y - r, r * 2, r * 2);
+    }
+  }
+
+  function drawOrb(loop, dim) {
+    var cx = CX0, cy = CY0;
+    var pulse = 0.5 + 0.5 * lsin(loop * 2);
+    var base = dim ? 0.42 : 1;
+
+    ctx.globalAlpha = (0.13 + 0.06 * pulse) * base;
+    ctx.drawImage(SPR.dust, cx - 200, cy - 200, 400, 400);
+    ctx.globalAlpha = 0.3 * base;
+    ctx.drawImage(SPR.dust, cx - 86, cy - 86, 172, 172);
+    ctx.globalAlpha = (0.7 + 0.24 * pulse) * base;
+    ctx.drawImage(SPR.band, cx - 22, cy - 22, 44, 44);
+    ctx.globalAlpha = 0.95 * base;
+    ctx.drawImage(SPR.heart, cx - 7, cy - 7, 14, 14);
+
+    for (var i = 0; i < 10; i++) {
+      var ang = TAU * (loop + i / 10);
+      var rad = 62 + 26 * lsin(loop * 2 + i * 0.11);
+      var x = cx + Math.cos(ang) * rad;
+      var y = cy + Math.sin(ang) * rad * 0.86;
+      var a = (0.22 + 0.36 * (0.5 + 0.5 * lsin(loop * 3 + i * 0.2))) * base;
+      if (a < 0.01) continue;
+      ctx.globalAlpha = a;
+      ctx.drawImage(SPR.dust, x - 8, y - 8, 16, 16);
+    }
+  }
+
+  function drawList(list, el, loop) {
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!revealPos(el, p)) continue;
+      var tw = 0.5 + 0.5 * lsin(p.k1 * loop + p.p1);
+      var a = p.a * (0.4 + 0.6 * tw) * _pa;
+      if (a < 0.006) continue;
+      var x = _px + lsin(p.k2 * loop + p.p2) * p.ax;
+      var y = _py + lcos(p.k3 * loop + p.p3) * p.ay;
+      var r = p.r;
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      ctx.drawImage(p.spr, x - r, y - r, r * 2, r * 2);
+    }
+  }
+
+  function drawBand(el, loop) {
+    for (var i = 0; i < BAND.length; i++) {
+      var p = BAND[i];
+      if (!revealPos(el, p)) continue;
+      var pulse = 0.5 + 0.5 * lsin(loop * 2 - p.u * 5);   // 光带里流动的光
+      var a = p.a * (0.62 + 0.38 * pulse) * _pa;
+      if (a < 0.006) continue;
+      var x = _px + lsin(p.k2 * loop + p.p2) * p.ax * 0.55;
+      var y = _py + lcos(p.k3 * loop + p.p3) * p.ay * 0.55;
+      var r = p.r * (0.85 + 0.3 * pulse);
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      ctx.drawImage(p.spr, x - r, y - r, r * 2, r * 2);
+    }
+  }
+
+  function drawHeart(el, loop) {
+    var vis = (el - 700) / 900;
+    if (vis <= 0) return;
+    if (vis > 1) vis = 1;
+    var HX = GEO.cx, HY = GEO.top - 40;
+    var hb = 0.5 + 0.5 * lsin(loop * 2 - 0.25);           // 4 秒呼吸
+    var hs = 0.9 + 0.2 * hb;
+
+    ctx.globalAlpha = 0.2 * (0.55 + 0.45 * hb) * vis;
+    var g = 190 * (0.92 + 0.16 * hb);
+    ctx.drawImage(SPR.heart, HX - g / 2, HY - g / 2, g, g);
+
+    for (var i = 0; i < HEART.length; i++) {
+      var p = HEART[i];
+      if (!revealPos(el, p)) continue;
+      var x = HX + (_px - HX) * hs;
+      var y = HY + (_py - HY) * hs;
+      var tw = 0.5 + 0.5 * lsin(p.k1 * loop + p.p1);
+      var a = p.a * (0.6 + 0.4 * tw) * (0.7 + 0.3 * hb) * _pa * vis;
+      if (a < 0.006) continue;
+      var r = p.r * (0.92 + 0.18 * hb);
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      ctx.drawImage(p.spr, x - r, y - r, r * 2, r * 2);
+    }
+  }
+
+  function drawTreeScene(el, loop) {
+    var gA = Math.min(1, el / 1400) * 0.07;
+    if (gA > 0.002) {
+      ctx.globalAlpha = gA;
+      ctx.drawImage(SPR.dust, GEO.cx - 330, GEO.top - 220, 660, (GEO.bot - GEO.top) + 520);
+    }
+
+    if (el < 1000) {
+      var f = 1 - el / 1000, rr = 90 + (el / 1000) * 560;
+      ctx.globalAlpha = 0.5 * f * f * f;
+      ctx.drawImage(SPR.dust, CX0 - rr, CY0 - rr, rr * 2, rr * 2);
+    }
+
+    drawList(TREE, el, loop);
+    drawBand(el, loop);
+    drawList(SKIRT, el, loop);
+
+    /* 树根处的柔和光垫，避免下沿有硬直线 */
+    ctx.save();
+    ctx.translate(GEO.cx, GEO.bot + 34);
+    ctx.scale(1, 0.17);
+    ctx.globalAlpha = 0.12 * Math.min(1, el / 1500);
+    ctx.drawImage(SPR.dust, -GEO.R * 2.1, -GEO.R * 2.1, GEO.R * 4.2, GEO.R * 4.2);
+    ctx.restore();
+
+    drawHeart(el, loop);
+  }
+
+  function frame(now) {
+    var time = (now - T0) / 1000;
+    var loop = ((time % 8) + 8) % 8 / 8;
+
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, DW, DH);
+    ctx.globalCompositeOperation = 'lighter';
+
+    drawStars(loop);
+
+    if (mode === 'tree' && revealAt) {
+      drawTreeScene(now - revealAt, loop);
+    } else {
+      drawOrb(loop, mode === 'input');
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 交互 ---------- */
+  function goInput() {
+    if (mode !== 'idle') return;
+    mode = 'input';
+    document.body.dataset.mode = 'input';
+    if (window.matchMedia('(pointer:fine)').matches) {
+      setTimeout(function () { nameInput.focus(); }, 640);
+    }
+  }
+
+  function goTree() {
+    if (mode === 'tree') return;
+    var raw = (nameInput.value || '').trim();
+    if (!raw) {
+      field.classList.remove('shake');
+      void field.offsetWidth;
+      field.classList.add('shake');
+      nameInput.focus();
+      return;
+    }
+    var chars = Array.from(raw).slice(0, 10);
+    var name = chars.join('');
+    nameText.textContent = name;
+
+    var len = Math.max(chars.length, 1);
+    var size = Math.min(58, Math.max(26, 720 / len - 14));
+    nameText.style.fontSize = 'calc(var(--u)*' + size.toFixed(1) + 'px)';
+
+    mode = 'tree';
+    revealAt = performance.now();
+    document.body.dataset.mode = 'tree';
+    nameInput.blur();
+  }
+
+  stage.addEventListener('click', function () {
+    if (mode === 'idle') goInput();
+  });
+  document.getElementById('submitBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    goTree();
+  });
+  nameInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); goTree(); }
+  });
+
+  /* ---------- 启动 ---------- */
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(resize, 120);
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(resize, 220);
+  });
+
+  resize();
+  build();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
